@@ -318,13 +318,8 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_LIEUTENANT_ACTIVATE_SHADOW",
-    "recurrence": "1 second",
-    "global": true,
-    "run_for_npcs": false,
-    "condition": { "and": [ { "math": [ "time_since('cataclysm', 'unit':'days') >= 7" ] }, { "math": [ "Lieutenants_active < 1" ] } ] },
-    "//2": "Integer value instead of bool, so more can be added later and use math for conditions",
-    "effect": [ { "math": [ "Lieutenants_active = 1" ] }, { "math": [ "Shadow_Lurking = 1" ] } ],
-    "deactivate_condition": { "math": [ "Lieutenants_active >= 1" ] }
+    "//COMMENT": "This EOC is dummied out for obsoletion of the 'A Shadow?' lieutenant.",
+    "effect": []
   },
   {
     "type": "effect_on_condition",
