@@ -315,6 +315,82 @@ bool mattack::none( monster * )
     return true;
 }
 
+static void MORE_NANOBOTS( monster *z, int how_many_more )
+{
+    // First: The spawner heals to full. Always.
+    // Then, we try to place our new friends.
+    z->set_hp( z->get_hp_max() );
+
+
+    // Standard place_critter_nearby call. If it fails, then try higher z-levels (if open air). If THOSE all fail, then just abort.
+}
+
+bool mattack::absorb_mass_ground( monster *z )
+{
+    // This is similar to eat_crop etc except it mulches *everything* that could reasonably be disassembled into useful materials.
+    // All furniture. All of them.
+    // Any terrain with SHRUB or TREE or WALL or ROAD flag. Or if it can be bashed into something. (This means all parts of all manmade structures).
+    // All items on the tile, with some criteria.
+    // Consequently it spawns more nanobots.
+    map &here = get_map();
+
+    tripoint_bub_ms target = z->pos_bub();
+
+    if( here.furn( target ).is_valid() ) {
+        // Perfect replicators. Every gram of the furniture's weight is converted into more nanobots.
+        int num_nanobots = here.furn( target )->mass / z->get_weight();
+        num_nanobots = std::max( num_nanobots, 1 );
+        here.furn_clear( target );
+        MORE_NANOBOTS( z, num_nanobots );
+        return true;
+    }
+
+    const bool bashed_into_items = here.ter( target )->bash.has_value() &&
+                                   here.ter( target )->bash->drop_group.is_valid();
+
+    if( here.has_flag_ter( "BUSH", target ) ||
+        here.has_flag_ter( "TREE", target ) ||
+        here.has_flag_ter( "ROAD", target ) ||
+        here.has_flag_ter( "WALL", target ) ||
+        bashed_into_items ) {
+
+        int num_nanobots = 1;
+
+        if( bashed_into_items ) {
+            auto ter_drop_group = item_group::items_from( here.ter( target )->bash->drop_group );
+            units::mass mass_of_drops = 0_gram;
+            for( item &ter_drop_entry : ter_drop_group ) {
+                mass_of_drops += ter_drop_entry.weight();
+            }
+
+            int num_possible_nanobots = mass_of_drops / z->get_weight();
+            num_nanobots = std::max( num_possible_nanobots, num_nanobots );
+        }
+
+        MORE_NANOBOTS( z, num_nanobots );
+        here.ter_set( target, ter_t_dirt );
+        return true;
+
+    }
+
+    // TODO: Items.
+
+    return false;
+}
+
+bool mattack::absorb_mass_target( monster *z )
+{
+    // This attack is quite simple.
+    // Against monsters, any weakpoint returns true, and the nanobots devour HP equivalent to highest weakpoint chance (/100). This is a lot of pure damage. Usually fatal.
+    // Monster corpse is specifically blocked (somehow), to prevent them from double-dipping.
+    // Thus, monsters without weakpoints are assumed to be immune to them. They will still eat the monsters away slowly, thanks to their basic attack.
+    //
+    // Against Characters (the player, etc) 100% clothing coverage on every limb will completely nullify the attack.
+    // REGARDLESS of armor values. Even normal clothes will protect you, as long as they cover. Characters are assumed to be moving(flailing wildly) which prevents the nanobots from devouring through the clothes themselves.
+    // Limbs without 100% coverage will take pure damage equivalent to 25 * % missing coverage.
+    return false;
+}
+
 bool mattack::eat_crop( monster *z )
 {
     std::optional<tripoint_bub_ms> target;

@@ -9,6 +9,8 @@ namespace mattack
 {
 bool none( monster *z );
 bool absorb_items( monster *z );
+bool absorb_mass_ground( monster *z );
+bool absorb_mass_target( monster *z );
 bool browse( monster *z );
 bool eat_carrion( monster *z );
 bool eat_crop( monster *z );

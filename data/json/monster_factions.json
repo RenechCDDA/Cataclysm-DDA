@@ -34,6 +34,29 @@
   },
   {
     "type": "MONSTER_FACTION",
+    "name": "hate_all_but_self",
+    "//": "Attacks anything and everything, except itself.",
+    "friendly": [ "hate_all_but_self" ],
+    "by_mood": [  ],
+    "hate": [
+      "player",
+      "human",
+      "slime",
+      "zombie",
+      "animal",
+      "mutant",
+      "insect",
+      "bot",
+      "nether",
+      "spider",
+      "stag_beetle",
+      "small_animal",
+      "plant",
+      "triffid"
+    ]
+  },
+  {
+    "type": "MONSTER_FACTION",
     "name": "human",
     "neutral": [ "mech_bot", "passive_machine" ],
     "by_mood": [ "exodii", "isolated_artisans", "yrax" ]
